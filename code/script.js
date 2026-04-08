@@ -1,138 +1,109 @@
-const pages = document.querySelectorAll(".page")
+/* ========================
+   PAGE FLIP LOGIC
+   ======================== */
+
+const pages = document.querySelectorAll('.page')
+const navbar = document.getElementById('navbar')
+const hint = document.getElementById('hint')
+const leftBase = document.getElementById('leftBase')
+
 let currentPage = 0
+const total = pages.length
 
-document.querySelector(".click-zone").onclick = () => nextPage()
-document.querySelector(".click-zone-left").onclick = () => prevPage()
+// Maps each navbar button index to how many pages should be flipped
+const navToFlipCount = [0, 1, 2, 3, 4, 5]
 
-function nextPage(){
+function updateNav() {
+  // Show navbar after first flip
+  if (currentPage > 0) {
+    navbar.classList.add('visible')
+  } else {
+    navbar.classList.remove('visible')
+  }
 
-if(currentPage < pages.length){
+  // Highlight active nav button
+  const buttons = navbar.querySelectorAll('button')
+  buttons.forEach((btn, i) => {
+    btn.classList.toggle('active', navToFlipCount[i] === currentPage)
+  })
 
-pages[currentPage].classList.add("flipped")
-currentPage++
+  // Left click zone — only show when there's somewhere to go back to
+  document.getElementById('clickLeft').style.display = currentPage > 0 ? 'block' : 'none'
 
+  // Left base page — show after first flip so there's a cream page behind flipped pages
+  leftBase.style.display = currentPage > 0 ? 'block' : 'none'
+
+  // Hint fades out after first flip
+  hint.style.opacity = currentPage === 0 ? '1' : '0'
 }
 
+function nextPage() {
+  if (currentPage < total) {
+    pages[currentPage].classList.add('flipped')
+    currentPage++
+    updateNav()
+  }
 }
 
-function prevPage(){
-
-if(currentPage > 0){
-
-currentPage--
-pages[currentPage].classList.remove("flipped")
-
+function prevPage() {
+  if (currentPage > 0) {
+    currentPage--
+    pages[currentPage].classList.remove('flipped')
+    updateNav()
+  }
 }
 
+function goToPage(navIndex) {
+  const target = navToFlipCount[navIndex]
+  if (target > currentPage) {
+    while (currentPage < target) nextPage()
+  } else if (target < currentPage) {
+    while (currentPage > target) prevPage()
+  }
 }
 
-/* COVER TYPING */
+document.getElementById('clickRight').addEventListener('click', nextPage)
+document.getElementById('clickLeft').addEventListener('click', prevPage)
 
-const words = ["Developer","Designer","Programmer"]
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'ArrowRight') nextPage()
+  if (e.key === 'ArrowLeft') prevPage()
+})
+
+// Set initial state
+updateNav()
+
+/* ========================
+   COVER TYPING EFFECT
+   ======================== */
+
+const words = ['Developer', 'Designer', 'Programmer']
 let wordIndex = 0
 let charIndex = 0
+const typingEl = document.getElementById('typing')
 
-const typingElement = document.getElementById("typing")
-
-function type(){
-
-if(!typingElement) return
-
-if(charIndex < words[wordIndex].length){
-
-typingElement.textContent += words[wordIndex].charAt(charIndex)
-charIndex++
-setTimeout(type,100)
-
-}else{
-
-setTimeout(erase,1500)
-
+function type() {
+  if (!typingEl) return
+  if (charIndex < words[wordIndex].length) {
+    typingEl.textContent += words[wordIndex].charAt(charIndex)
+    charIndex++
+    setTimeout(type, 110)
+  } else {
+    setTimeout(erase, 1600)
+  }
 }
 
+function erase() {
+  if (charIndex > 0) {
+    typingEl.textContent = words[wordIndex].substring(0, charIndex - 1)
+    charIndex--
+    setTimeout(erase, 55)
+  } else {
+    wordIndex = (wordIndex + 1) % words.length
+    setTimeout(type, 220)
+  }
 }
 
-function erase(){
-
-if(charIndex > 0){
-
-typingElement.textContent =
-words[wordIndex].substring(0,charIndex-1)
-
-charIndex--
-
-setTimeout(erase,50)
-
-}else{
-
-wordIndex++
-
-if(wordIndex >= words.length){
-wordIndex = 0
-}
-
-setTimeout(type,200)
-
-}
-
-}
-
-/* ABOUT PAGE TYPING */
-
-const aboutWords = [" Future Developer"," FutureDesigner","Python Certified","HTML/CSS Certified","TSA Certified"]
-
-let aboutWord = 0
-let aboutChar = 0
-
-const aboutTyping = document.getElementById("aboutTyping")
-
-function typeAbout(){
-
-if(!aboutTyping) return
-
-if(aboutChar < aboutWords[aboutWord].length){
-
-aboutTyping.textContent += aboutWords[aboutWord].charAt(aboutChar)
-aboutChar++
-
-setTimeout(typeAbout,100)
-
-}else{
-
-setTimeout(eraseAbout,1500)
-
-}
-
-}
-
-function eraseAbout(){
-
-if(aboutChar > 0){
-
-aboutTyping.textContent =
-aboutWords[aboutWord].substring(0,aboutChar-1)
-
-aboutChar--
-
-setTimeout(eraseAbout,50)
-
-}else{
-
-aboutWord++
-
-if(aboutWord >= aboutWords.length){
-aboutWord = 0
-}
-
-setTimeout(typeAbout,200)
-
-}
-
-}
-
-document.addEventListener("DOMContentLoaded",()=>{
-
-type()
-typeAbout()
-
+document.addEventListener('DOMContentLoaded', () => {
+  type()
 })
